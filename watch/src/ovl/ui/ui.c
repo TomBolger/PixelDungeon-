@@ -56,7 +56,7 @@ static void draw_title(GContext *ctx) {                // TitleScene: the dashbo
 #ifndef PD_NO_SPEAKER
   draw_mute(ctx);                                     // (Gabbro: no speaker, no sound corner)
 #endif
-  text(ctx, "v1.03", s_font_hud, GColorLightGray, 0, s_h - PBL_IF_ROUND_ELSE(40, 18), PBL_IF_ROUND_ELSE(s_w / 2 + 20, s_w - 4), GTextAlignmentRight);
+  text(ctx, "v1.04", s_font_hud, GColorLightGray, 0, s_h - PBL_IF_ROUND_ELSE(40, 18), PBL_IF_ROUND_ELSE(s_w / 2 + 20, s_w - 4), GTextAlignmentRight);
 }
 
 // RankingsScene: the top six games (Rankings.Record rows: a tomb or the amulet with the place, the result, the hero)
