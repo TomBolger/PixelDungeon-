@@ -371,24 +371,32 @@
           "name": "OVL_SND",
           "file": "data/ovl_snd.bin",
           "targetPlatforms": [
-            "emery",
-            "gabbro"
+            "emery"
           ]
         },
         {
           "type": "raw",
           "name": "MUSIC_THEME",
-          "file": "data/music_theme.bin"
+          "file": "data/music_theme.bin",
+          "targetPlatforms": [
+            "emery"
+          ]
         },
         {
           "type": "raw",
           "name": "MUSIC_GAME",
-          "file": "data/music_game.bin"
+          "file": "data/music_game.bin",
+          "targetPlatforms": [
+            "emery"
+          ]
         },
         {
           "type": "raw",
           "name": "SFX",
-          "file": "data/sfx.bin"
+          "file": "data/sfx.bin",
+          "targetPlatforms": [
+            "emery"
+          ]
         },
         {
           "type": "raw",

@@ -361,6 +361,9 @@ bool ui_free_fx(void);                           // low memory: drop the little 
 // sfx.c: sound settings and music (ui_sound plays PD's effects, SND_* in sfx_ids.auto.h)
 enum { SOUND_MUSIC = 1, SOUND_FX = 2 };            // 0.40: SOUND_FX = sound on at all; bits 2-3 the volume (0 loud, 1 medium, 2 quiet)
 #define SOUND_VOL(m) (((m) >> 2) & 3)
+#if defined(PBL_PLATFORM_GABBRO)                   // (owner 2026-12-02) Gabbro has no speaker: no sound engine, music, effects or sound buttons
+#define PD_NO_SPEAKER 1
+#endif
 void snd_cycle(void);                               // Loud -> Medium -> Quiet -> Off -> Loud
 extern uint8_t g_sound;
 #ifdef PD_FACE

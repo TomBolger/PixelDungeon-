@@ -13,6 +13,7 @@ SDK = os.path.expanduser("~/.local/share/pebble-sdk/SDKs/current")
 TC = os.path.join(SDK, "toolchain/arm-none-eabi/bin/arm-none-eabi-") if os.path.isdir(os.path.join(SDK, "toolchain")) else \
      os.path.expanduser("~/.local/share/pebble-sdk/SDKs/4.33.1/toolchain/arm-none-eabi/bin/arm-none-eabi-")
 PLATFORMS = ["emery", "gabbro"]
+SKIP = {"gabbro": {"snd"}}                             # (owner 2026-12-02) Gabbro has no speaker: no sound engine overlay
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -55,6 +56,7 @@ def gen_keep(plat=PLATFORMS[0]):
     """src/c/ovl_keep.auto.c: a table naming every app symbol an overlay uses, so --gc-sections keeps them."""
     need = set()
     for name in sorted(os.listdir(os.path.join(ROOT, "src/ovl"))):
+        if name in SKIP.get(plat, ()): continue
         _, objs = compile_objs(name, plat)
         und, defined = set(), set()
         for o in objs:
@@ -143,5 +145,6 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--keep"]: sys.exit(3 if gen_keep() else 0)
     changed = False
     for name in sorted(os.listdir(os.path.join(ROOT, "src/ovl"))):
-        for plat in PLATFORMS: changed |= build(name, plat)
+        for plat in PLATFORMS:
+            if name not in SKIP.get(plat, ()): changed |= build(name, plat)
     sys.exit(3 if changed else 0)

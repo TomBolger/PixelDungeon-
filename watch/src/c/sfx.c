@@ -5,8 +5,8 @@
 #include "pd.h"
 #include "ovl.h"
 
-#ifdef PD_FACE
-// the watchface is silent: no engine, no timer, no settings (the sound overlay is never loaded)
+#if defined(PD_FACE) || defined(PD_NO_SPEAKER)
+// the watchface, and Gabbro (no speaker), are silent: no engine, no timer, no settings (the sound overlay isn't there)
 uint8_t g_sound = 0;
 void snd_poll(void) {} void snd_music(int track) {} void ui_sound(int id) {} void snd_set(uint8_t mask) {} void snd_cycle(void) {}
 void snd_init(void) {} void snd_hold(bool off) {} void snd_deinit(void) {}

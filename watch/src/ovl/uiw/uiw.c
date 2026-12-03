@@ -122,12 +122,24 @@ static int jump_input(int ev, int x, int y) {
 #define M_TAB_W 61
 #define M_TAB_H 42                                 // room for the pictures at 2x
 #define M_AS 20                                    // 0.81 (owner): the settings page: the Assistant's own frame and row, under a title
+#ifdef PD_NO_SPEAKER                               // Gabbro (no speaker): the settings page is the Assistant's alone, no Music or Sound
+static const uint8_t PAGE0[4] = { A_RETURN, A_CATALOG, A_ASSIST, A_NEW };
+#define M_GONE(a) ((a) == A_MUSIC || (a) == A_SOUND)
+#define M_SET_TITLE "Assistant"
+#else
 static const uint8_t PAGE0[4] = { A_RETURN, A_CATALOG, A_MUSIC, A_NEW };   // the pages: game, records, settings
+#define M_GONE(a) 0
+#define M_SET_TITLE "Audio"
+#endif
 static const uint8_t ICON[11] = { 9, 0, 12, 11, 3, 4, 0, 0, 6, 7, 8 };   // menu_icons.png, by A_* (the Assistant's: drawn below)
 static bool m_off(int a) { return a == A_ITEMS && !AS_ON; }   // 0.80: item assist, while the Assist is off: greyed, passed over
 static bool dead(void) { return G.hero.HP <= 0; }   // then one page: new game, rankings, main menu
-static int m_page(void) { return dead() ? 0 : s_sel >= A_MUSIC ? 2 : s_sel >= A_CATALOG; }
-static int m_as(void) { return !dead() && m_page() == 2 ? M_AS : 0; }   // s_sel: the selected button, which picks the page
+static int m_page(void) { return dead() ? 0 : s_sel >= PAGE0[2] ? 2 : s_sel >= A_CATALOG; }
+#ifdef PD_NO_SPEAKER
+static int m_as(void) { return 0; }                 // (the page is the Assistant's: no frame of its own under a title)
+#else
+static int m_as(void) { return !dead() && m_page() == 2 ? M_AS : 0; }
+#endif   // s_sel: the selected button, which picks the page
 static int m_first(void) { return dead() ? 0 : PAGE0[m_page()]; }
 static int m_count(void) { return dead() ? 3 : PAGE0[m_page() + 1] - PAGE0[m_page()]; }
 static int m_act(int i) { return (dead() ? A_NEW : 0) + m_first() + i; }
@@ -176,7 +188,7 @@ static void draw_menu(GContext *ctx) {
       blit_fog(ix, iy, 32); blit(&s_micons, 10 * 16, 0, 16, 16, ix, iy, 2); }   // switched off: dimmed and crossed out
   }
   blit_end(ctx);
-  static const char *const TITLE[3] = { "Pixel Dungeon", "Catalogue & Journal", "Audio" };   // (0.82 (owner): the gear says settings)
+  static const char *const TITLE[3] = { "Pixel Dungeon", "Catalogue & Journal", M_SET_TITLE };   // (0.82 (owner): the gear says settings)
   text(ctx, TITLE[pg], s_font_hud, GColorIcterine, r.origin.x, r.origin.y - 2, r.size.w, GTextAlignmentCenter);   // (0.82: centred in their bands)
   if (m_as()) text(ctx, "Assistant", s_font_hud, GColorIcterine, r.origin.x, r.origin.y + M_HEAD + 67, r.size.w, GTextAlignmentCenter);
   static const char *const LABEL[11] = { "Return to Game", "Save & Main Menu", "Catalogue", "Journal", "Music: %s", "Sound: %s", "Assist: %s", "Item assist: %s", "New Game", "Rankings", "Main Menu" };
@@ -191,7 +203,7 @@ static void draw_menu(GContext *ctx) {
 static int menu_input(int ev, int x, int y) {
   int n = dead() ? 3 : A_NEW;
   if (ev == BUTTON_ID_SELECT) return m_off(m_act(s_sel - m_first())) ? 0 : CMD(C_MENU, m_act(s_sel - m_first()));
-  if (ev >= 0 && ev != BUTTON_ID_BACK) { do s_sel = (s_sel + (ev == BUTTON_ID_DOWN ? 1 : -1) + n) % n; while (!dead() && m_off(s_sel)); redraw(); return 0; }   // through every page
+  if (ev >= 0 && ev != BUTTON_ID_BACK) { do s_sel = (s_sel + (ev == BUTTON_ID_DOWN ? 1 : -1) + n) % n; while (!dead() && (m_off(s_sel) || M_GONE(s_sel))); redraw(); return 0; }   // through every page
   if (ev < 0) {
     for (int i = 0; i < m_count(); i++) if (hit(m_tile(i), x, y)) { s_sel = m_first() + i; return m_off(m_act(i)) ? 0 : CMD(C_MENU, m_act(i)); }
     for (int t = 0; !dead() && t < 3; t++) if (tab_hit(m_tab(t), x, y)) { s_sel = PAGE0[t]; redraw(); return 0; }

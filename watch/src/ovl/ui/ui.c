@@ -53,7 +53,9 @@ static void draw_title(GContext *ctx) {                // TitleScene: the dashbo
     text(ctx, LABEL[i], f, s_sel == i ? GColorWhite : GColorLightGray, p.origin.x - 10, p.origin.y + 62, p.size.w + 20, GTextAlignmentCenter);
     if (s_sel == i) { graphics_context_set_fill_color(ctx, GColorWhite); graphics_fill_rect(ctx, GRect(p.origin.x + 12, p.origin.y + 84, p.size.w - 24, 2), 0, 0); }
   }
-  draw_mute(ctx);
+#ifndef PD_NO_SPEAKER
+  draw_mute(ctx);                                     // (Gabbro: no speaker, no sound corner)
+#endif
   text(ctx, "v1.03", s_font_hud, GColorLightGray, 0, s_h - PBL_IF_ROUND_ELSE(40, 18), PBL_IF_ROUND_ELSE(s_w / 2 + 20, s_w - 4), GTextAlignmentRight);
 }
 
@@ -240,6 +242,11 @@ static void ui_draw(int sc, GContext *ctx) {
 }
 
 // ---------------- input (0.14: moved here from the app) ----------------
+#ifdef PD_NO_SPEAKER
+#define TITLE_N 2
+#else
+#define TITLE_N 3
+#endif
 static void move_sel(int dir, int n) { s_sel = (s_sel + dir + n) % n; redraw(); }
 static void title_pick(int i) {                    // TitleScene: Play, Rankings, or PD's prefs corner (mute all)
   s_sel = i;
@@ -261,9 +268,9 @@ static int ui_input(int ev, int x, int y) {          // ev: a ButtonId, or -1 a 
   int dir = ev == BUTTON_ID_DOWN ? 1 : -1;
   switch (s_scene) {
     case SC_TITLE:
-      if (tap) { for (int i = 0; i < 3; i++) if (hit(i < 2 ? title_rect(i) : mute_rect(), x, y)) title_pick(i); }
+      if (tap) { for (int i = 0; i < TITLE_N; i++) if (hit(i < 2 ? title_rect(i) : mute_rect(), x, y)) title_pick(i); }
       else if (sel) title_pick(s_sel);
-      else move_sel(dir, 3);                                     // Play, Rankings, the sound corner
+      else move_sel(dir, TITLE_N);                               // Play, Rankings, the sound corner (none on Gabbro)
       return 0;
     case SC_RANKINGS: to_title(); return 0;
     case SC_SELECT:
